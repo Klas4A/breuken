@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefenen: Breuken</title>
+<style>
+:root{--c1:#f4a62a;--c2:#3a7bd5;--c3:#e0598b;--ok:#2e9e5b;--no:#d9473f;--bg:#f6f3ee;--ink:#23303f;--soft:#e8e2d8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",Verdana,sans-serif;font-size:20px;line-height:1.45}
+#app{max-width:900px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:2rem;margin:.2em 0 .1em}
+.sub{color:#5a6573;margin:0 0 1em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tile{background:#fff;border:3px solid var(--soft);border-radius:18px;padding:14px 16px;text-align:left;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:4px;transition:transform .1s,border-color .1s}
+.tile:hover{transform:translateY(-2px);border-color:var(--c1)}
+.tile .nr{display:inline-block;background:var(--c1);color:#fff;font-weight:700;border-radius:10px;padding:0 10px;font-size:.8rem;align-self:flex-start}
+.tile.all .nr{background:var(--c3)}
+.tile .t{font-weight:700;font-size:1.05rem}
+.tile .s{font-size:.8rem;color:#5a6573}
+.tile .best{font-size:.8rem;color:var(--ok);font-weight:700;min-height:1.2em}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.back{background:#fff;border:2px solid var(--soft);border-radius:12px;padding:6px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.top h2{margin:0;font-size:1.3rem}
+details.uitleg{background:#fff8e8;border:2px solid #f3d9a4;border-radius:14px;padding:8px 16px;margin:14px 0}
+details.uitleg summary{cursor:pointer;font-weight:700}
+details.uitleg ol,details.uitleg ul{margin:.4em 0;padding-left:1.3em}
+.progress{display:flex;gap:6px;margin:12px 0}
+.progress span{flex:1;height:12px;border-radius:6px;background:var(--soft)}
+.progress span.cur{background:#c9d8ef}
+.progress span.ok{background:var(--ok)}
+.progress span.no{background:var(--no)}
+.card{background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 3px 0 var(--soft)}
+.qnr{font-size:.8rem;color:#7a8490;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.prompt{font-size:1.15rem;font-weight:700;margin:.3em 0 .6em}
+.visual{text-align:center;margin:8px 0 14px}
+.viz{max-width:100%;height:auto}
+.center{text-align:center;margin:10px 0}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin:0 .12em;font-weight:700}
+.fr>span:first-child{border-bottom:2.5px solid currentColor;padding:0 .18em 1px}
+.fr>span:last-child{padding:1px .18em 0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:6px}
+.opts.three{grid-template-columns:repeat(3,1fr);max-width:420px;margin:6px auto 0}
+.opt{font:inherit;font-size:1.3rem;background:#f2f6fc;border:3px solid #cfdcef;border-radius:16px;padding:14px 10px;cursor:pointer;color:var(--ink);min-height:74px}
+.opt:hover:not(:disabled){border-color:var(--c2)}
+.opt.sym{font-size:2rem;font-weight:700}
+.opt.good{background:#dff3e6;border-color:var(--ok)}
+.opt.bad{background:#fbe1df;border-color:var(--no)}
+.opt:disabled{cursor:default}
+.big{font-size:1.6rem;text-align:center;margin:10px 0}
+.cmpline{font-size:2rem;display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 14px}
+.slot{display:inline-flex;align-items:center;justify-content:center;width:60px;height:60px;border:3px dashed #b8c4d4;border-radius:14px;font-weight:700}
+.slot.good{border:3px solid var(--ok);background:#dff3e6}
+.slot.bad{border:3px solid var(--no);background:#fbe1df}
+.seg{fill:#fff;cursor:pointer;transition:fill .1s}
+.seg.on{fill:var(--c1)}
+.tick{fill:transparent;cursor:pointer}
+.tick:hover{fill:rgba(58,123,213,.18)}
+.tick.good{fill:rgba(46,158,91,.4)}
+.tick.bad{fill:rgba(217,71,63,.4)}
+.btn{font:inherit;font-weight:700;background:var(--c2);color:#fff;border:none;border-radius:14px;padding:12px 22px;cursor:pointer;margin:4px}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:#fff;color:var(--c2);border:2px solid var(--c2)}
+.btn.next{background:var(--c1);font-size:1.1rem}
+.pool{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;min-height:84px}
+.cardb{font:inherit;font-size:1.3rem;background:#f2f6fc;border:3px solid #cfdcef;border-radius:14px;padding:10px 16px;cursor:pointer;color:var(--ink);min-width:74px;min-height:74px}
+.cardb.hidden{visibility:hidden}
+.slots{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0;flex-wrap:wrap}
+.oslot{display:inline-flex;align-items:center;justify-content:center;min-width:80px;min-height:80px;border:3px dashed #b8c4d4;border-radius:14px;font-size:1.3rem;cursor:pointer;background:#fafbfd}
+.oslot.good{border:3px solid var(--ok);background:#dff3e6}
+.oslot.bad{border:3px solid var(--no);background:#fbe1df}
+.sgn{font-size:1.8rem;font-weight:700}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:18px 40px;max-width:560px;margin:0 auto}
+.match .col{display:flex;flex-direction:column;gap:10px}
+.cardb.sel{border-color:var(--c2);background:#dbe7fa}
+.cardb.good{border-color:var(--ok);background:#dff3e6;cursor:default}
+.cardb.bad{border-color:var(--no);background:#fbe1df}
+.hint{font-size:.85rem;color:#6b7480;text-align:center}
+.hgrid{display:inline-grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#334;padding:2px;border-radius:6px;width:min(360px,100%)}
+.hgrid span{aspect-ratio:1;background:#fff;cursor:pointer}
+.hgrid span.on{background:var(--c1)}
+.groups{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.grp{display:flex;flex-wrap:wrap;gap:5px;border:2px dashed #b8c4d4;border-radius:12px;padding:7px;max-width:120px;justify-content:center}
+.dot{width:22px;height:22px;border-radius:50%;border:2px solid #334;background:#fff}
+.dot.on{background:var(--c1)}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px}
+.fb.ok{background:#dff3e6;border:2px solid #a9dcbc}
+.fb.no{background:#fdf0e3;border:2px solid #f3cfa4}
+.fb .ex{margin-top:8px;font-size:.95rem}
+.fb .ex .viz{margin:6px 0}
+.nextrow{text-align:right;margin-top:12px}
+.end{text-align:center}
+.stars{font-size:3.4rem;letter-spacing:.1em;margin:.2em 0}
+.stars .off{color:#d8d2c6}
+.stars .on{color:var(--c1)}
+.score{font-size:1.5rem;font-weight:700}
+@media (max-width:560px){body{font-size:18px}.opts{grid-template-columns:1fr 1fr}.match{gap:10px 16px}.cmpline{font-size:1.6rem}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ---------- hulpjes ---------- */
+const $=s=>document.querySelector(s);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a*b/gcd(a,b);
+const simp=(n,d)=>{const g=gcd(n,d);return [n/g,d/g];};
+const F=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+const comma=x=>String(+x.toFixed(4)).replace('.',',');
+const SYM={'<':'&lt;','=':'=','>':'&gt;'};
+const cmpSym=(x,y)=>Math.abs(x-y)<1e-9?'=':(x<y?'<':'>');
+function fmt(n,d){if(n===0)return '0';[n,d]=simp(n,d);if(d===1)return ''+n;if(n>d){const w=Math.floor(n/d);return `${w} en ${F(n-w*d,d)}`;}return F(n,d);}
+const mixed=(w,r,d)=>r===0?''+w:(w===0?F(r,d):`${w} en ${F(r,d)}`);
+const mult=(x,L)=>{const o=[];for(let i=x;i<=L;i+=x)o.push(i);return o.join(', ');};
+function fracOpts(c,cands,disp=F){
+  const cv=c[0]/c[1],cd=disp(c[0],c[1]),out=[];
+  const add=p=>{const [n,d]=p;if(!(Number.isInteger(n)&&Number.isInteger(d)&&n>0&&d>1))return;if(Math.abs(n/d-cv)<1e-9)return;const h=disp(n,d);if(h===cd||out.includes(h))return;out.push(h);};
+  shuffle(cands).forEach(add);let g=0;while(out.length<3&&g++<300)add([rnd(1,c[1]+3),rnd(2,c[1]+4)]);
+  return {correct:cd,wrong:out.slice(0,3)};}
+function numOpts(c,cands){const out=[];const add=x=>{if(Number.isInteger(x)&&x>0&&x!==c&&!out.includes(x))out.push(x);};shuffle(cands).forEach(add);let g=0;while(out.length<3&&g++<300)add(c+rnd(-6,6));return {correct:''+c,wrong:out.slice(0,3).map(String)};}
+function strOpts(c,cands,filler){const out=[];const add=x=>{if(x&&x!==c&&!out.includes(x))out.push(x);};shuffle(cands).forEach(add);let g=0;while(out.length<3&&filler&&g++<300)add(filler());return {correct:c,wrong:out.slice(0,3)};}
+function MC(o){const opts=[o.correct];for(const w of o.wrong){if(opts.length>=4)break;if(!opts.includes(w))opts.push(w);}const sh=o.noShuffle?opts:shuffle(opts);return {kind:'mc',prompt:o.prompt,visual:o.visual||'',options:sh,correct:sh.indexOf(o.correct),explain:o.explain||''};}
+function simpExplain(s,d){let out='';const g=gcd(s,d);const n2=s/g,d2=d/g;if(g>1)out+=`<br>Vereenvoudig: ${F(s,d)} = ${F(n2,d2)} (deel teller en noemer door ${g}).`;if(n2>=d2&&s>0)out+=d2===1?`<br>Dat is ${n2}.`:`<br>Onechte breuk: ${F(n2,d2)} = ${fmt(n2,d2)}.`;return out;}
+
+/* ---------- tekeningen ---------- */
+function strook(d,n,o={}){const W=o.w||Math.min(440,Math.max(200,d*55)),H=46,sw=W/d,top=o.labels?-28:-3;let s=`<svg class="viz" viewBox="-3 ${top} ${W+6} ${H-top+3}" width="${W}">`;
+  for(let i=0;i<d;i++){const fill=o.click?'':`fill="${i<n?(o.color||'var(--c1)'):(o.color2&&i<n+(o.n2||0)?o.color2:'#fff')}"`;
+    s+=`<rect ${o.click?`class="seg" data-i="${i}"`:''} x="${i*sw}" y="0" width="${sw}" height="${H}" ${fill} stroke="#334" stroke-width="2.5"/>`;
+    if(o.labels&&o.labels[i]!=null)s+=`<text x="${i*sw+sw/2}" y="-9" text-anchor="middle" font-size="17" font-weight="700" fill="#23303f">${o.labels[i]}</text>`;}
+  return s+'</svg>';}
+function cirkel(d,n,o={}){const r=70,c=80;let s=`<svg class="viz" viewBox="0 0 160 160" width="${o.w||170}">`;
+  if(d===1)return s+`<circle cx="${c}" cy="${c}" r="${r}" fill="${n?'var(--c1)':'#fff'}" stroke="#334" stroke-width="2.5"/></svg>`;
+  for(let i=0;i<d;i++){const a0=-Math.PI/2+i*2*Math.PI/d,a1=a0+2*Math.PI/d;const x0=c+r*Math.cos(a0),y0=c+r*Math.sin(a0),x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1);
+    s+=`<path ${o.click?`class="seg" data-i="${i}"`:`fill="${i<n?'var(--c1)':'#fff'}"`} d="M${c},${c} L${x0.toFixed(2)},${y0.toFixed(2)} A${r},${r} 0 0 1 ${x1.toFixed(2)},${y1.toFixed(2)} Z" stroke="#334" stroke-width="2.5"/>`;}
+  return s+'</svg>';}
+function dots(N,k,g){let h='<div class="groups">',idx=0;for(let gi=0;gi<N/g;gi++){h+='<div class="grp">';for(let j=0;j<g;j++){h+=`<span class="dot ${idx<k?'on':''}"></span>`;idx++;}h+='</div>';}return h+'</div>';}
+function axis(max,d,o={}){const W=620,pad=30,L=W-2*pad,step=L/(max*d);let s=`<svg class="viz" viewBox="0 0 ${W} 92" width="${W}">`;
+  s+=`<line x1="${pad}" y1="52" x2="${W-pad}" y2="52" stroke="#334" stroke-width="3"/>`;
+  for(let i=0;i<=max*d;i++){const x=pad+i*step,big=i%d===0;
+    s+=`<line x1="${x}" y1="${big?36:43}" x2="${x}" y2="${big?68:61}" stroke="#334" stroke-width="${big?3.5:2}"/>`;
+    if(big)s+=`<text x="${x}" y="88" text-anchor="middle" font-size="19" font-weight="700" fill="#23303f">${i/d}</text>`;
+    if(o.click&&!big)s+=`<rect class="tick" data-i="${i}" x="${x-step/2+1}" y="18" width="${step-2}" height="56" rx="6"/>`;}
+  if(o.arrow!=null){const x=pad+o.arrow*step;s+=`<path d="M${x},38 l-10,-18 h20 z" fill="var(--c2)"/>`;}
+  return s+'</svg>';}
+
+/* ---------- woorden ---------- */
+const TEL=['nul','één','twee','drie','vier','vijf','zes','zeven','acht','negen','tien','elf','twaalf','dertien','veertien','vijftien','zestien','zeventien','achttien','negentien'];
+const NOEM={3:'derde',4:'vierde',5:'vijfde',6:'zesde',7:'zevende',8:'achtste',9:'negende',10:'tiende',11:'elfde',12:'twaalfde',20:'twintigste',100:'honderdste'};
+function inWoorden(n,d){if(d===2)return n===1?'een half':(TEL[n]?TEL[n]+' halven':null);if(!NOEM[d]||!TEL[n])return null;return n===1?'één '+NOEM[d]:TEL[n]+' '+NOEM[d]+'n';}
+const DLIST=[2,3,4,5,6,7,8,9,10,11,12,20];
+
+/* ================= LES 1: lezen, schrijven, herkennen ================= */
+function g1a(){const d=rnd(2,10),n=rnd(1,d-1),sh=Math.random()<.5?'strook':'cirkel';
+  const o=fracOpts([n,d],[[d-n,d],[n,d-n],[n,d+1],[n+1,d],[d,n],[n-1,d]]);
+  return MC({prompt:'Welk deel is gekleurd?',visual:sh==='strook'?strook(d,n):cirkel(d,n),...o,
+    explain:`Het geheel is verdeeld in <b>${d}</b> gelijke delen → de noemer is ${d}.<br>Er zijn <b>${n}</b> delen gekleurd → de teller is ${n}. Dus ${F(n,d)}.`});}
+function g1b(){const d=rnd(3,10),n=rnd(1,d-1),sh=Math.random()<.5?'strook':'cirkel';
+  return {kind:'color',d,n,shape:sh,prompt:`Kleur ${F(n,d)}. Tik op de delen.`,
+    explain:`De noemer ${d} zegt: het geheel is in ${d} gelijke delen verdeeld. De teller ${n} zegt: kleur ${n} delen.<div>${sh==='strook'?strook(d,n):cirkel(d,n)}</div>`};}
+function g1c(){const d=pick(DLIST),n=d===2?1:rnd(1,Math.min(d-1,19));
+  if(Math.random()<.5){const o=fracOpts([n,d],[[d,n],[n,d+1],[n+1,d],[n,d-1],[n-1,d]]);
+    return MC({prompt:`Welke breuk is <b>${inWoorden(n,d)}</b>?`,...o,explain:`${inWoorden(n,d)}: de teller is ${n}, de noemer is ${d}. Dus ${F(n,d)}.`});}
+  const c=inWoorden(n,d);const o=strOpts(c,[inWoorden(n,d+1),inWoorden(n+1,d),inWoorden(d,n),inWoorden(n,d-1),inWoorden(n-1,d)],()=>{const dd=pick(DLIST);return inWoorden(rnd(1,Math.min(dd-1,19)),dd);});
+  return MC({prompt:`Hoe lees je deze breuk?`,visual:`<div class="big">${F(n,d)}</div>`,...o,explain:`Je leest eerst de teller (${n}) en dan de noemer (${d}): <b>${c}</b>.`});}
+function g1d(){const d=rnd(2,12);const w=[];let g=0;while(w.length<3&&g++<100){const m=rnd(3,12),k=rnd(2,m);const h=F(k,m);if(!w.includes(h))w.push(h);}
+  return MC({prompt:'Welke breuk is een <b>stambreuk</b>?',correct:F(1,d),wrong:w,explain:`Een stambreuk heeft teller 1, zoals ${F(1,2)}, ${F(1,3)}, ${F(1,4)} … Dus ${F(1,d)}.`});}
+function g1e(){const d=rnd(3,12),n=rnd(1,d-1),wat=Math.random()<.5?'teller':'noemer';const c=wat==='teller'?n:d;
+  const o=numOpts(c,[wat==='teller'?d:n,n+d,d-n,c+1]);
+  return MC({prompt:`Wat is de <b>${wat}</b> van deze breuk?`,visual:`<div class="big">${F(n,d)}</div>`,...o,
+    explain:`De <b>teller</b> staat boven de breukstreep: hij zegt hoeveel delen je neemt (${n}).<br>De <b>noemer</b> staat onder de breukstreep: hij zegt in hoeveel gelijke delen het geheel verdeeld is (${d}).`});}
+function g1f(){const used=new Set(),pairs=[];let g=0;while(pairs.length<4&&g++<100){const d=pick([3,4,5,6,7,8,9,10,12,20]),n=rnd(1,Math.min(d-1,19)),k=n+'/'+d;if(used.has(k))continue;used.add(k);pairs.push([inWoorden(n,d),F(n,d)]);}
+  return {kind:'match',pairs,prompt:'Lees en verbind met de juiste breuk.',explain:'Je leest eerst de teller en dan de noemer. Bijvoorbeeld '+F(3,8)+' = drie achtsten.'};}
+
+/* ================= LES 2: breuk van een getal ================= */
+function breukVan(n,d,part,prompt){const tot=d*part,ans=n*part;const o=numOpts(ans,[part,tot-ans,ans+part,ans-part,n*d,tot+n,tot]);
+  return MC({prompt,...o,explain:`${strook(d,n,{labels:Array(d).fill(part)})}<br>1. Het geheel is ${tot}.<br>2. Verdeel in ${d} gelijke delen: ${tot} : ${d} = ${part} (1 deel).<br>3. Neem ${n} ${n===1?'deel':'delen'}: ${n} × ${part} = <b>${ans}</b>.`});}
+function g2a(){const d=rnd(2,8),part=rnd(2,10),n=rnd(1,d-1);return breukVan(n,d,part,`${F(n,d)} van ${d*part} = ?`);}
+function g2b(){const t=pick(['helft','kwart','dubbel']);let x,ans,ex;
+  if(t==='helft'){x=2*rnd(4,50);ans=x/2;ex=`De helft van ${x} = ${F(1,2)} van ${x} = ${x} : 2 = ${ans}.`;}
+  else if(t==='kwart'){x=4*rnd(2,25);ans=x/4;ex=`Een kwart van ${x} = ${F(1,4)} van ${x} = ${x} : 4 = ${ans}.`;}
+  else{x=rnd(6,50);ans=2*x;ex=`Het dubbel van ${x} = 2 × ${x} = ${ans}.`;}
+  const o=numOpts(ans,[t==='helft'?x*2:x/2,t==='kwart'?x/2:x/4,ans+2,ans-2,x+2]);
+  return MC({prompt:`${t==='helft'?'De helft':t==='kwart'?'Een kwart':'Het dubbel'} van ${x} = ?`,...o,explain:ex});}
+function g2c(){const d=rnd(2,6),part=rnd(2,8),n=rnd(1,d-1),t=d*part,f=F(n,d);
+  const T=pick([`Er zitten ${t} kinderen in de klas. ${f} van de kinderen draagt een bril. Hoeveel kinderen dragen een bril?`,
+    `Lotte heeft ${t} stickers. Ze geeft ${f} van haar stickers weg. Hoeveel stickers geeft ze weg?`,
+    `In de doos zitten ${t} koekjes. ${f} van de koekjes is met chocolade. Hoeveel koekjes zijn met chocolade?`,
+    `De boer heeft ${t} kippen. ${f} van de kippen legt vandaag een ei. Hoeveel kippen leggen een ei?`,
+    `Er liggen ${t} knikkers in de zak. ${f} van de knikkers is blauw. Hoeveel knikkers zijn blauw?`]);
+  return breukVan(n,d,part,T);}
+
+/* ================= LES 3: breuk en geheel zoeken ================= */
+function g3a(){const d=rnd(2,6);const ns=[];for(let i=1;i<d;i++)if(gcd(i,d)===1)ns.push(i);const n=pick(ns),f=rnd(2,5),k=n*f,N=d*f;
+  const it=pick([['appels','rot'],['knikkers','blauw'],['bloemen','rood'],['eieren','kapot'],['ballonnen','rood'],['boeken','uit'],['koekjes','op'],['kinderen','ziek']]);
+  const o=fracOpts([n,d],[[d-n,d],[n,d+1],[n+1,d],[k,d],[n,f],[N-k,N]],(a,b)=>F(...simp(a,b)));
+  return MC({prompt:`${k} van de ${N} ${it[0]} zijn ${it[1]}. Welk deel is dat? Kies de breuk die zo eenvoudig mogelijk is.`,visual:dots(N,k,f),
+    correct:o.correct,wrong:[F(k,N),...o.wrong.slice(0,2)],
+    explain:`Stap 1: het deel is de teller, het geheel is de noemer: ${F(k,N)}.<br>Stap 2: vereenvoudig. Je ziet ${d} gelijke groepjes van ${f}: deel teller en noemer door ${f}.<br>${F(k,N)} = <b>${F(n,d)}</b>`});}
+function g3b(){const d=rnd(2,6),n=rnd(1,d-1),part=rnd(2,8),X=n*part,ans=d*part,f=F(n,d);
+  const P=pick([`${f} is ${X}. Hoe groot is het geheel?`,`Mila geeft ${f} van haar stickers weg. Dat zijn ${X} stickers. Hoeveel stickers had Mila?`,
+    `${f} van de kinderen komt met de fiets naar school. Dat zijn ${X} kinderen. Hoeveel kinderen zijn er?`,`${f} van de knikkers zijn ${X} knikkers. Hoeveel knikkers zijn er?`]);
+  const o=numOpts(ans,[X*d,X+part,part,ans+part,ans-part,X+d,X*n]);
+  return MC({prompt:P,...o,explain:`Teken een strook met ${d} vakjes (de noemer). ${X} hoort bij ${n} ${n===1?'vakje':'vakjes'} (de teller).${strook(d,n,{labels:Array(d).fill(part)})}<br>1 vakje: ${X} : ${n} = ${part}.<br>Het geheel: ${d} × ${part} = <b>${ans}</b>.`});}
+
+/* ================= LES 4: gelijkwaardig en vereenvoudigen ================= */
+function g4a(){const d=rnd(2,6),n=rnd(1,d-1),f=rnd(2,6),D=d*f,ans=n*f;
+  const o=numOpts(ans,[n+D-d,ans+1,ans-1,n,D-n,n+f]);
+  return MC({prompt:'Maak de breuken gelijkwaardig. Welk getal hoort op de plaats van het vraagteken?',visual:`<div class="big">${F(n,d)} = ${F('?',D)}</div>`,...o,
+    explain:`De noemer: ${d} × ${f} = ${D}. Doe met de teller hetzelfde: ${n} × ${f} = <b>${ans}</b>.<br>${F(n,d)} = ${F(ans,D)}`});}
+function g4b(){const d=rnd(2,6),n=rnd(1,d-1),f=rnd(2,6),D=d*f,T=n*f;
+  const o=numOpts(D,[d+T-n,D+1,D-1,d*n,T+d,D+f]);
+  return MC({prompt:'Maak de breuken gelijkwaardig. Welk getal hoort op de plaats van het vraagteken?',visual:`<div class="big">${F(n,d)} = ${F(T,'?')}</div>`,...o,
+    explain:`De teller: ${n} × ${f} = ${T}. Doe met de noemer hetzelfde: ${d} × ${f} = <b>${D}</b>.<br>${F(n,d)} = ${F(T,D)}`});}
+function g4c(){const d=rnd(2,9);const ns=[];for(let i=1;i<d;i++)if(gcd(i,d)===1)ns.push(i);const n=pick(ns),f=pick([2,3,4,5,6]);
+  const o=fracOpts([n,d],[[n,d+1],[n+1,d],[n*f,d],[n,d*f],[d-n,d],[n+1,d+1]]);const wrong=o.wrong.slice();
+  if(f===4||f===6)wrong.unshift(F(n*f/2,d*f/2));
+  return MC({prompt:'Schrijf zo eenvoudig mogelijk.',visual:`<div class="big">${F(n*f,d*f)} = ?</div>`,correct:o.correct,wrong,
+    explain:`Zoek het grootste getal waardoor je teller én noemer kunt delen: dat is <b>${f}</b>.<br>${n*f} : ${f} = ${n} en ${d*f} : ${f} = ${d}.<br>${F(n*f,d*f)} = <b>${F(n,d)}</b>. Kan het nog? Nee!`});}
+function g4d(){const d=rnd(2,6),n=rnd(1,d-1),f=rnd(2,5);
+  const o=fracOpts([n*f,d*f],[[n+f,d+f],[n*f,d+f],[n+f,d*f],[n*f+1,d*f],[n*f,d*f+1]]);
+  return MC({prompt:`Welke breuk is gelijkwaardig aan ${F(n,d)}?`,...o,
+    explain:`Vermenigvuldig teller én noemer met hetzelfde getal: ${F(n,d)} = ${F(n+' × '+f,d+' × '+f)} = <b>${F(n*f,d*f)}</b>.<br>Let op: optellen mag niet!`});}
+function g4e(){const d=rnd(4,12);const ns=[];for(let i=2;i<d;i++)if(gcd(i,d)===1)ns.push(i);const n=ns.length?pick(ns):1;
+  const w=[];let g=0;while(w.length<3&&g++<200){const b=rnd(4,20),a=rnd(2,b-1);if(gcd(a,b)>1){const h=F(a,b);if(!w.includes(h))w.push(h);}}
+  return MC({prompt:'Welke breuk kan je <b>niet</b> meer vereenvoudigen?',correct:F(n,d),wrong:w,
+    explain:`Bij ${F(n,d)} is er geen getal (groter dan 1) waardoor je ${n} én ${d} kunt delen. De andere breuken kan je nog vereenvoudigen.`});}
+
+/* ================= LES 5: getallenas ================= */
+function axisParams(){const max=pick([1,1,2,2,3]);const ds=[2,3,4,5,6,8,10].filter(x=>x*max<=16);const d=pick(ds);let k;do{k=rnd(1,max*d-1);}while(k%d===0);return {max,d,k};}
+function g5a(){const {max,d,k}=axisParams();const o=fracOpts([k,d],[[k+1,d],[k-1,d],[k,d+1],[k,d-1],[d,k],[k+2,d]]);
+  return MC({prompt:'Bij welke breuk staat het pijltje?',visual:axis(max,d,{arrow:k}),...o,
+    explain:`Tussen 0 en 1 zijn er <b>${d}</b> gelijke delen → de noemer is ${d}.<br>Tel de stapjes vanaf 0: <b>${k}</b> stapjes → de teller is ${k}. Dus ${F(k,d)}.`});}
+function g5b(){const {max,d,k}=axisParams();return {kind:'axis',max,d,k,prompt:`Tik op de plaats van ${F(k,d)} op de getallenas.`,
+  explain:`De noemer ${d}: tussen 0 en 1 zijn er ${d} gelijke delen. De teller ${k}: tel ${k} stapjes vanaf 0.${k>d?` Voorbij 1 tel je gewoon verder.`:''}<div>${axis(max,d,{arrow:k})}</div>`};}
+function g5c(){const max=pick([1,2]),d=pick([3,4,5,6,8].filter(x=>x*max<=16));const o=numOpts(d,[d+1,d-1,d*max,d+2,d*max+1]);
+  return MC({prompt:'In hoeveel gelijke delen is de afstand van 0 tot 1 verdeeld? Dat is de noemer.',visual:axis(max,d),...o,
+    explain:`Tel de stukjes tussen 0 en 1 (niet de streepjes!): dat zijn er <b>${d}</b>. De noemer is ${d}.`});}
+
+/* ================= LES 6 en 7: vergelijken ================= */
+function cmpExplain(a,b,c,d){const s=SYM[cmpSym(a/b,c/d)];
+  if(b===d)return `Dezelfde noemer: de grootste teller is de grootste breuk.<br>${a} ${SYM[cmpSym(a,c)]} ${c}, dus ${F(a,b)} ${s} ${F(c,d)}.`;
+  if(a===c)return `Dezelfde teller: de kleinste noemer is de grootste breuk (de stukken zijn groter).<br>Dus ${F(a,b)} ${s} ${F(c,d)}.`;
+  const L=lcm(b,d);return `Maak eerst gelijknamig. Zoek een getal in de tafel van ${b} én van ${d}: <b>${L}</b>.<br>${F(a,b)} = ${F(a*L/b,L)} en ${F(c,d)} = ${F(c*L/d,L)}.<br>Vergelijk de tellers: ${a*L/b} ${SYM[cmpSym(a*L/b,c*L/d)]} ${c*L/d}, dus ${F(a,b)} ${s} ${F(c,d)}.`;}
+function CMP(a,b,c,d,prompt){return {kind:'cmp',left:F(a,b),right:F(c,d),ans:cmpSym(a/b,c/d),prompt:prompt||'Vul in: &lt;, = of &gt;',explain:cmpExplain(a,b,c,d)};}
+function g6a(){const d=rnd(3,12);let a=rnd(1,d),c=Math.random()<.15?a:rnd(1,d);return CMP(a,d,c,d);}
+function g6b(){const n=rnd(1,5);const ds=shuffle([2,3,4,5,6,7,8,9,10,12].filter(x=>x>n));return CMP(n,ds[0],n,ds[1]);}
+function g6c(){const d=rnd(2,10),n=rnd(Math.max(1,d-4),d+4);const left=Math.random()<.5;
+  const ex=`1 = ${F(d,d)}. Vergelijk ${F(n,d)} met ${F(d,d)}: ${n} ${SYM[cmpSym(n,d)]} ${d}.<br>Is de teller kleiner dan de noemer? Dan is de breuk kleiner dan 1. Even groot? Dan is de breuk 1. Groter? Dan is de breuk groter dan 1.`;
+  return {kind:'cmp',left:left?F(n,d):'1',right:left?'1':F(n,d),ans:left?cmpSym(n,d):cmpSym(d,n),prompt:'Vergelijk met 1. Vul in: &lt;, = of &gt;',explain:ex};}
+function ORDER(items,desc,explain){return {kind:'order',items,desc,prompt:`Zet de breuken in de juiste volgorde. Begin bij de <b>${desc?'grootste':'kleinste'}</b>.`,explain};}
+function g6d(){const desc=Math.random()<.4;let items,ex;
+  if(Math.random()<.5){const d=rnd(5,12);items=shuffle([...Array(d+2).keys()].slice(1)).slice(0,3).map(n=>({h:F(n,d),v:n/d}));ex='Dezelfde noemer: kijk naar de tellers. De grootste teller is de grootste breuk.';}
+  else{const n=rnd(1,4);items=shuffle([2,3,4,5,6,7,8,9,10,12].filter(x=>x>n)).slice(0,3).map(d=>({h:F(n,d),v:n/d}));ex='Dezelfde teller: hoe kleiner de noemer, hoe groter de breuk.';}
+  return ORDER(items,desc,ex);}
+function g6e(){const same=Math.random()<.5;const b=rnd(2,12);let d=same?b:pick([2,3,4,5,6,7,8,9,10,12].filter(x=>x!==b));const a=rnd(1,b),c=rnd(1,d);
+  return MC({prompt:'Zijn deze breuken gelijknamig of ongelijknamig?',visual:`<div class="big">${F(a,b)} &nbsp; ${F(c,d)}</div>`,correct:same?'gelijknamig':'ongelijknamig',wrong:[same?'ongelijknamig':'gelijknamig'],noShuffle:true,
+    explain:same?`Beide breuken hebben noemer ${b}: ze zijn <b>gelijknamig</b>.`:`De noemers (${b} en ${d}) zijn verschillend: de breuken zijn <b>ongelijknamig</b>.`});}
+const PAIRS=[[2,4],[2,8],[4,8],[3,6],[2,6],[3,9],[3,12],[4,12],[6,12],[5,10],[2,10],[2,3],[3,4],[2,5],[4,6],[3,5],[4,5],[6,8]];
+function g7a(){let [b,d]=shuffle(pick(PAIRS));let a,c;do{a=rnd(1,b-1);c=rnd(1,d-1);}while(Math.random()<.7&&Math.abs(a/b-c/d)<1e-9);return CMP(a,b,c,d,'Maak eerst gelijknamig. Vul dan in: &lt;, = of &gt;');}
+function g7b(){const fam=pick([[2,4,8],[3,6,12],[2,3,6],[2,5,10],[3,4,12],[2,4,12],[2,6,12],[2,3,4]]);const L=fam.reduce(lcm);let items;
+  for(let t=0;t<100;t++){items=shuffle(fam).map(d=>{const n=rnd(1,d-1);return {h:F(n,d),v:n/d,n,d};});const vs=items.map(x=>x.v);if(new Set(vs.map(v=>v.toFixed(6))).size===3)break;}
+  const desc=Math.random()<.4;
+  return ORDER(items,desc,`Maak eerst gelijknamig met noemer ${L}: `+items.map(x=>`${F(x.n,x.d)} = ${F(x.n*L/x.d,L)}`).join(', ')+'. Vergelijk dan de tellers.');}
+
+/* ================= LES 8: gehelen uit breuken ================= */
+function g8a(){const d=rnd(2,8),w=rnd(1,4),r=Math.random()<.25?0:rnd(1,d-1),n=w*d+r;
+  const cands=[[w+1,r],[w-1,r],[w,d-r],[w,r+1],[w,r-1],[w+1,0],[r,w]].filter(([W,R])=>W>=0&&R>=0&&R<d&&!(W===0&&R===0)&&!(W===w&&R===r));
+  const o=strOpts(mixed(w,r,d),cands.map(([W,R])=>mixed(W,R,d)),()=>mixed(rnd(0,5),rnd(0,d-1),d));
+  let vis='';for(let i=0;i<Math.ceil(n/d);i++)vis+=cirkel(d,Math.min(d,n-i*d),{w:90});
+  const ctx=Math.random()<.5?`Schrijf ${F(n,d)} als gemengd getal of als natuurlijk getal.`:`De taarten zijn in ${d} stukken verdeeld. Er zijn ${n} stukken. Hoeveel taarten zijn dat?`;
+  return MC({prompt:ctx,visual:Math.random()<.6?vis:`<div class="big">${F(n,d)}</div>`,...o,
+    explain:`Hoeveel keer past ${d} in ${n}? <b>${w}</b> keer (${w} × ${d} = ${w*d}).${r?` Er blijft <b>${r}</b> over → ${F(r,d)}.`:' Er blijft niets over.'}<br>${F(n,d)} = <b>${mixed(w,r,d)}</b>`});}
+function g8b(){const d=rnd(2,8),w=rnd(1,4),r=rnd(1,d-1),n=w*d+r;
+  const o=fracOpts([n,d],[[w+r,d],[n,w*d],[w*d-r,d],[n+1,d],[w*r+d,d],[n-1,d]]);
+  return MC({prompt:`Schrijf als breuk: <b>${mixed(w,r,d)}</b>`,...o,
+    explain:`Schrijf de gehelen als breuk met noemer ${d}: ${w} ${w===1?'geheel':'gehelen'} = ${F(w*d,d)}.<br>Tel de tellers op: ${w*d} + ${r} = ${n}. De noemer blijft ${d}.<br>${mixed(w,r,d)} = <b>${F(n,d)}</b>`});}
+function g8c(){const d=rnd(2,12),n=rnd(1,2*d);const echt=n<d;
+  return MC({prompt:'Is dit een echte of een onechte breuk?',visual:`<div class="big">${F(n,d)}</div>`,correct:echt?'echte breuk':'onechte breuk',wrong:[echt?'onechte breuk':'echte breuk'],noShuffle:true,
+    explain:echt?`De teller (${n}) is kleiner dan de noemer (${d}): de breuk is kleiner dan 1. Het is een <b>echte breuk</b>.`:`De teller (${n}) is ${n===d?'even groot als':'groter dan'} de noemer (${d}): de breuk is ${n===d?'gelijk aan':'groter dan'} 1. Het is een <b>onechte breuk</b>.`});}
+
+/* ================= LES 9-11: optellen en aftrekken ================= */
+function addsub(a,b,c,d,op){const L=lcm(b,d),A=a*L/b,C=c*L/d,s=op==='+'?A+C:A-C,o=op==='+'?'+':'−';let ex;
+  if(b===d)ex=`Dezelfde noemer: de noemer blijft ${b}. Reken met de tellers: ${a} ${o} ${c} = ${s}. Dus ${F(s,L)}.`;
+  else ex=`Maak eerst gelijknamig.<br>Tafel van ${b}: ${mult(b,L)}. &nbsp;Tafel van ${d}: ${mult(d,L)}. → noemer <b>${L}</b><br>`+[b!==L?`${F(a,b)} = ${F(A,L)}`:'',d!==L?`${F(c,d)} = ${F(C,L)}`:''].filter(Boolean).join(' en ')+`<br>${F(A,L)} ${o} ${F(C,L)} = ${F(s,L)}.`;
+  ex+=simpExplain(s,L);
+  const t=op==='+'?a+c:Math.abs(a-c);
+  const r=fracOpts([s,L],[[a+c,b+d],[t,L],[s+1,L],[s-1,L],[s,2*L],[t,Math.max(b,d)],[Math.abs(a-c),Math.abs(b-d)]],fmt);
+  return {s,L,correct:r.correct,wrong:r.wrong,explain:ex,expr:`${F(a,b)} ${o} ${F(c,d)}`};}
+function g9(){const d=rnd(3,12);const t=pick(['+','+','-','-','1-']);let R;
+  if(t==='+'){R=addsub(rnd(1,d-1),d,rnd(1,d-1),d,'+');}
+  else if(t==='-'){const a=rnd(2,d-1);R=addsub(a,d,rnd(1,a-1),d,'-');}
+  else{const b=rnd(1,d-1);R=addsub(d,d,b,d,'-');R.expr=`1 − ${F(b,d)}`;R.explain=`1 = ${F(d,d)}.<br>`+R.explain;}
+  return MC({prompt:'Reken uit. Vereenvoudig als het kan.',visual:`<div class="big">${R.expr} = ?</div>`,correct:R.correct,wrong:R.wrong,explain:R.explain});}
+function unlikePair(op,maxSum){for(let t=0;t<200;t++){let [b,d]=shuffle(pick(PAIRS));let a=rnd(1,b-1),c=rnd(1,d-1);
+  if(op==='-'){if(Math.abs(a/b-c/d)<1e-9)continue;if(a/b<c/d)[a,b,c,d]=[c,d,a,b];}
+  if(maxSum&&op==='+'&&a/b+c/d>1)continue;return [a,b,c,d];}return [1,2,1,4];}
+function g10(){const op=pick(['+','-']);const [a,b,c,d]=unlikePair(op);const R=addsub(a,b,c,d,op);
+  return MC({prompt:'Reken uit. Maak eerst gelijknamig. Vereenvoudig als het kan.',visual:`<div class="big">${R.expr} = ?</div>`,correct:R.correct,wrong:R.wrong,explain:R.explain});}
+function g10b(){const op=pick(['+','-']);const [a,b,c,d]=unlikePair(op,true);const R=addsub(a,b,c,d,op);const f1=F(a,b),f2=F(c,d);
+  const T=op==='+'?pick([`Lotte eet ${f1} van de pizza. Haar broer eet ${f2} van de pizza. Welk deel van de pizza is op?`,
+    `Jonas leest op maandag ${f1} van zijn boek. Op dinsdag leest hij ${f2} van zijn boek. Welk deel heeft hij gelezen?`,
+    `${f1} van de leerlingen komt met de fiets. ${f2} komt met de bus. Welk deel komt met de fiets of de bus?`]):
+    pick([`Sam drinkt ${f1} van de fles. Mila drinkt ${f2} van de fles. Hoeveel drinkt Sam meer dan Mila?`,
+    `Fien heeft nog ${f1} van de taart. Ze geeft ${f2} van de taart aan oma. Welk deel van de taart heeft Fien nu nog?`]);
+  return MC({prompt:T,correct:R.correct,wrong:R.wrong,explain:`${R.expr} = ?<br>`+R.explain});}
+function randomSum(){if(Math.random()<.45){const d=rnd(3,12),op=pick(['+','-']);if(op==='+')return [rnd(1,d-1),d,rnd(1,d-1),d,op];const a=rnd(2,d-1);return [a,d,rnd(1,a-1),d,op];}const op=pick(['+','-']);return [...unlikePair(op),op];}
+function g11b(){const [a,b,c,d,op]=randomSum();const same=b===d;
+  return MC({prompt:'Kijk eerst naar de noemers. Is deze oefening gelijknamig of ongelijknamig?',visual:`<div class="big">${F(a,b)} ${op==='+'?'+':'−'} ${F(c,d)}</div>`,correct:same?'gelijknamig':'ongelijknamig',wrong:[same?'ongelijknamig':'gelijknamig'],noShuffle:true,
+    explain:same?`Dezelfde noemer (${b}): <b>gelijknamig</b>. Je mag meteen de tellers optellen of aftrekken.`:`Een andere noemer (${b} en ${d}): <b>ongelijknamig</b>. Maak eerst gelijknamig.`});}
+function g11c(){const [a,b,c,d,op]=randomSum();const R=addsub(a,b,c,d,op);const res=F(...simp(R.s,R.L));const o=op==='+'?'+':'−';
+  const fo=fracOpts([c,d],[[c+1,d],[c-1,d],[R.s,R.L],[c,d+1],[a,b],[c+1,d+1]]);
+  return MC({prompt:'Welke breuk ontbreekt?',visual:`<div class="big">${F(a,b)} ${o} <span class="slot">?</span> = ${res}</div>`,...fo,
+    explain:`Controleer: ${F(a,b)} ${o} ${F(c,d)} = ${res}.<br>`+R.explain});}
+function g11d(){const [a,b,c,d,op]=randomSum();const R=addsub(a,b,c,d,op);const good=Math.random()<.5;let shown=R.correct;
+  if(!good){shown=op==='+'?F(a+c,b+d):(b!==d&&a>c&&b>d?F(a-c,b-d):R.wrong[0]);if(shown===R.correct)shown=R.wrong[0];}
+  return MC({prompt:'Is deze oefening goed of fout?',visual:`<div class="big">${R.expr} = ${shown}</div>`,correct:good?'goed ✔':'fout ✘',wrong:[good?'fout ✘':'goed ✔'],noShuffle:true,
+    explain:(good?'':'Let op: je telt nooit de noemers op of af!<br>')+R.explain});}
+
+/* ================= LES 12: decimale breuken en kommagetallen ================= */
+const KNOWN=[[1,2,'0,5'],[1,4,'0,25'],[3,4,'0,75'],[1,5,'0,2'],[1,10,'0,1'],[1,100,'0,01'],[2,5,'0,4'],[3,5,'0,6'],[4,5,'0,8'],[1,20,'0,05'],[3,10,'0,3'],[7,10,'0,7']];
+function g12a(){const ten=Math.random()<.5;let n,d=ten?10:100,c,w;
+  if(ten){n=rnd(1,9);c=`0,${n}`;w=[`0,0${n}`,`${n},10`,`${n},0`];}
+  else{do{n=rnd(1,99);}while(n%10===0);if(n<10){c=`0,0${n}`;w=[`0,${n}`,`0,00${n}`,`${n},100`];}else{c=`0,${n}`;w=[`${Math.floor(n/10)},${n%10}`,`0,0${n}`,`${n},100`];}}
+  const ex=`${F(n,d)} = ${n} ${d===10?(n===1?'tiende':'tienden'):(n===1?'honderdste':'honderdsten')} = <b>${c}</b>.<br>${d===10?'Tienden staan op de eerste plaats na de komma.':'Honderdsten staan op de tweede plaats na de komma.'}`;
+  if(Math.random()<.6)return MC({prompt:`Schrijf als kommagetal: ${F(n,d)}`,correct:c,wrong:w,explain:ex});
+  const fo=fracOpts([n,d],[[n,ten?100:10],[n,1000],[1,n],[n+1,d]].filter(p=>p[1]>1));
+  return MC({prompt:`Welke decimale breuk is <b>${c}</b>?`,...fo,explain:ex});}
+function g12b(){const it=pick(KNOWN);const others=shuffle(KNOWN.filter(x=>x!==it)).slice(0,3);
+  const ex=it[1]===10||it[1]===100?`${F(it[0],it[1])} = ${it[2]}`:(()=>{const D=100%it[1]===0&&10%it[1]!==0?100:10;const f=D/it[1];return `Maak eerst een breuk met noemer ${D}: ${F(it[0],it[1])} = ${F(it[0]*f,D)} (× ${f}) = <b>${it[2]}</b>`;})();
+  if(Math.random()<.5)return MC({prompt:`Welk kommagetal is even veel waard als ${F(it[0],it[1])}?`,correct:it[2],wrong:others.map(x=>x[2]),explain:ex});
+  return MC({prompt:`Welke breuk is even veel waard als <b>${it[2]}</b>?`,correct:F(it[0],it[1]),wrong:others.map(x=>F(x[0],x[1])),explain:ex});}
+function g12c(){const its=shuffle(KNOWN).slice(0,4);return {kind:'match',pairs:its.map(x=>[F(x[0],x[1]),x[2]]),prompt:'Verbind wat even veel waard is.',explain:'Ken ze vanbuiten: '+KNOWN.slice(0,6).map(x=>`${F(x[0],x[1])} = ${x[2]}`).join(' &nbsp; ')};}
+function g12d(){let lbl,cnt,ex;if(Math.random()<.5){const it=pick(KNOWN.filter(x=>100%x[1]===0));cnt=100*it[0]/it[1];lbl=F(it[0],it[1]);ex=`Maak een breuk met noemer 100: ${lbl} = ${F(cnt,100)}. Kleur dus <b>${cnt}</b> vakjes.`;}
+  else{cnt=Math.random()<.5?10*rnd(1,9):rnd(1,99);lbl=comma(cnt/100);ex=`${lbl} = ${F(cnt,100)} = ${cnt} honderdsten. Kleur dus <b>${cnt}</b> vakjes.`;}
+  return {kind:'grid',count:cnt,prompt:`Kleur <b>${lbl}</b> in het honderdveld.`,explain:ex};}
+function g12e(){let X,v,ex;if(Math.random()<.5){const d=pick([2,3,4,5,8,10]);let n;do{n=rnd(1,4*d);}while(n%d===0);v=n/d;X=F(n,d);const w=Math.floor(v);ex=`${F(n,d)} = ${mixed(w,n-w*d,d)}. Dat ligt tussen <b>${w} en ${w+1}</b>.`;}
+  else{v=Math.random()<.5?rnd(1,49)/10:rnd(101,499)/100;if(Number.isInteger(v))v+=.5;X=comma(v);ex=`Kijk naar het getal vóór de komma: ${Math.floor(v)}. ${X} ligt tussen <b>${Math.floor(v)} en ${Math.floor(v)+1}</b>.`;}
+  const w=Math.floor(v);const o=strOpts(`${w} en ${w+1}`,[`${w+1} en ${w+2}`,w>0?`${w-1} en ${w}`:`${w+2} en ${w+3}`,`${w+2} en ${w+3}`],()=>{const x=rnd(0,6);return `${x} en ${x+1}`;});
+  return MC({prompt:`Tussen welke natuurlijke getallen ligt ${X}?`,...o,explain:ex});}
+function g12f(){const ten=Math.random()<.5,n=ten?rnd(1,9):rnd(1,99);const w=[];let g=0;while(w.length<3&&g++<100){const d=pick([2,3,4,5,6,8,12,20,50,25]);const h=F(rnd(1,d-1),d);if(!w.includes(h))w.push(h);}
+  return MC({prompt:'Welke breuk is een <b>decimale breuk</b>?',correct:F(n,ten?10:100),wrong:w,explain:'Een decimale breuk heeft als noemer 10, 100, 1000 … Je kan ze ook als kommagetal schrijven: '+F(n,ten?10:100)+' = '+comma(n/(ten?10:100))+'.'});}
+
+/* ---------- lessen ---------- */
+const LESSONS=[
+ {id:'1',t:'Breuken lezen en herkennen',s:'teller, noemer, stambreuken, kleuren',gens:[g1a,g1a,g1b,g1c,g1d,g1e,g1f],
+  u:`<ul><li>Een breuk is een deel van een geheel. Het geheel is verdeeld in <b>gelijke</b> delen.</li><li>${F(3,4)}: 3 is de <b>teller</b>, de streep is de <b>breukstreep</b>, 4 is de <b>noemer</b>. Je leest: drie vierden.</li><li>Een <b>stambreuk</b> heeft teller 1: ${F(1,2)} ${F(1,3)} ${F(1,4)} …</li></ul>`},
+ {id:'2',t:'Breuk nemen van een getal',s:'de breukvragen',gens:[g2a,g2a,g2b,g2c,g2c],
+  u:`<ol><li>Hoe groot is het geheel?</li><li>In hoeveel gelijke delen moet ik verdelen? (N)</li><li>Hoe groot is één deel?</li><li>Hoeveel delen moet ik nemen? (T)</li><li>Hoeveel is dat samen?</li></ol>Voorbeeld: ${F(2,3)} van 12 → 12 : 3 = 4 → 2 × 4 = 8.`},
+ {id:'3',t:'De breuk en het geheel zoeken',s:'welk deel? hoe groot is het geheel?',gens:[g3a,g3a,g3b,g3b],
+  u:`<b>De breuk zoeken:</b> het deel is de teller, het geheel is de noemer. Vereenvoudig daarna.<br>12 appels, 9 zijn op: ${F(9,12)} = ${F(3,4)}.<br><b>Het geheel zoeken:</b> teken een strook met evenveel vakjes als de noemer. ${F(3,5)} is 12 → 1 vakje: 12 : 3 = 4 → 5 vakjes: 5 × 4 = 20.`},
+ {id:'4',t:'Gelijkwaardige breuken en vereenvoudigen',s:'zelfde waarde, eenvoudigste breuk',gens:[g4a,g4b,g4c,g4c,g4d,g4e],
+  u:`Een breuk verandert niet van waarde als je teller én noemer met hetzelfde getal vermenigvuldigt of door hetzelfde getal deelt.<br>${F(1,2)} = ${F(2,4)} = ${F(3,6)}<br><b>Vereenvoudigen:</b> zoek het grootste getal waardoor je teller én noemer kunt delen. ${F(12,18)} = ${F(2,3)} (: 6)`},
+ {id:'5',t:'Breuken op de getallenas',s:'aanduiden en aflezen',gens:[g5a,g5a,g5b,g5b,g5c],
+  u:`<ol><li>Tel in hoeveel gelijke delen de afstand van 0 tot 1 verdeeld is: dat is de noemer.</li><li>Tel de stapjes vanaf 0: dat is de teller.</li><li>Voorbij 1 tel je gewoon verder: ${F(5,4)} ${F(6,4)} …</li></ol>`},
+ {id:'6',t:'Breuken vergelijken',s:'&lt; = &gt; en ordenen',gens:[g6a,g6b,g6c,g6d,g6e,g6a,g6b],
+  u:`<ul><li>Dezelfde noemer? De grootste teller is de grootste breuk: ${F(5,7)} &gt; ${F(2,7)}</li><li>Dezelfde teller? De kleinste noemer is de grootste breuk: ${F(1,2)} &gt; ${F(1,3)}</li><li>Vergelijk met 1: ${F(3,4)} &lt; ${F(4,4)} = 1 &lt; ${F(5,4)}</li></ul>`},
+ {id:'7',t:'Ongelijknamige breuken vergelijken',s:'eerst gelijknamig maken',gens:[g7a,g7a,g7b],
+  u:`<ol><li>Zoek een getal dat in de tafel van beide noemers zit.</li><li>Maak van beide breuken een breuk met die noemer.</li><li>Vergelijk de tellers.</li></ol>${F(2,3)} en ${F(3,4)} → ${F(8,12)} &lt; ${F(9,12)}`},
+ {id:'8',t:'Gehelen uit breuken halen',s:'gemengde getallen, echte en onechte breuken',gens:[g8a,g8a,g8b,g8b,g8c],
+  u:`<ul><li><b>Van breuk naar gemengd getal:</b> hoeveel keer past de noemer in de teller? Zoveel gehelen. Wat overblijft is de breuk. ${F(7,4)} = 1 en ${F(3,4)}</li><li><b>Van gemengd getal naar breuk:</b> schrijf de gehelen als breuk en tel de tellers op. 2 en ${F(3,4)} = ${F(8,4)} + ${F(3,4)} = ${F(11,4)}</li><li>Een <b>echte</b> breuk is kleiner dan 1. Een <b>onechte</b> breuk is 1 of groter dan 1.</li></ul>`},
+ {id:'9',t:'Gelijknamige breuken optellen en aftrekken',s:'dezelfde noemer',gens:[g9],
+  u:`<ol><li>De noemer blijft hetzelfde.</li><li>Tel de tellers op of trek ze af.</li><li>Vereenvoudig als het kan. Onechte breuk? Schrijf als natuurlijk of gemengd getal.</li></ol>${F(5,6)} + ${F(3,6)} = ${F(8,6)} = 1 en ${F(2,6)} = 1 en ${F(1,3)}`},
+ {id:'10',t:'Ongelijknamige breuken optellen en aftrekken',s:'eerst gelijknamig maken',gens:[g10,g10,g10b],
+  u:`<ol><li>Maak de breuken gelijknamig: zoek een getal in de tafel van beide noemers.</li><li>Tel de tellers op of trek ze af. De noemer blijft.</li><li>Vereenvoudig als het kan.</li></ol>${F(2,3)} − ${F(1,4)} = ${F(8,12)} − ${F(3,12)} = ${F(5,12)}`},
+ {id:'11',t:'Optellen en aftrekken: door elkaar',s:'kijk eerst naar de noemers!',gens:[g9,g10,g11b,g11c,g11d,g10b],
+  u:`<ol><li>Kijk naar de noemers.</li><li>Dezelfde noemer? Tel de tellers op of trek ze af.</li><li>Een andere noemer? Maak eerst gelijknamig.</li><li>Vereenvoudig als het kan.</li></ol>Let op: je telt <b>nooit</b> de noemers op!`},
+ {id:'12',t:'Decimale breuken en kommagetallen',s:'tienden en honderdsten',gens:[g12a,g12b,g12c,g12d,g12e,g12f],
+  u:`Een decimale breuk heeft als noemer 10, 100, 1000 …<br>${F(1,10)} = 0,1 &nbsp; ${F(1,100)} = 0,01<br>Ken vanbuiten: ${F(1,2)} = 0,5 &nbsp; ${F(1,4)} = 0,25 &nbsp; ${F(3,4)} = 0,75 &nbsp; ${F(1,5)} = 0,2`},
+];
+const ALL={id:'H',t:'Herhaling: alles door elkaar',s:'oefeningen uit alle lessen',all:true,gens:LESSONS.flatMap(l=>l.gens),
+  u:'Oefeningen uit alle lessen door elkaar. Lees elke opdracht goed. Twijfel je? Open dan de uitleg van die les.'};
+
+/* ---------- opslag (beste score) ---------- */
+const best={get(id){try{return +localStorage.getItem('breuken_best_'+id)||0;}catch(e){return 0;}},set(id,v){try{if(v>this.get(id))localStorage.setItem('breuken_best_'+id,v);}catch(e){}}};
+
+/* ---------- schermen ---------- */
+let S={};
+function home(){S={};$('#app').innerHTML=`<h1>Oefenen: Breuken</h1><p class="sub">Kies een les. Je krijgt telkens 10 <b>nieuwe</b> oefeningen.</p>
+<div class="tiles">${[...LESSONS,ALL].map(l=>`<button class="tile ${l.all?'all':''}" data-id="${l.id}"><span class="nr">${l.all?'Herhaling':'Les '+l.id}</span><span class="t">${l.t}</span><span class="s">${l.s}</span><span class="best">${best.get(l.id)?'★ beste score: '+best.get(l.id)+'/10':''}</span></button>`).join('')}</div>`;
+  document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>start(b.dataset.id));window.scrollTo(0,0);}
+function start(id){const L=id==='H'?ALL:LESSONS.find(l=>l.id===id);let seq=[];while(seq.length<10)seq=seq.concat(shuffle(L.gens));
+  S={L,seq:seq.slice(0,10),i:0,score:0,res:[]};
+  $('#app').innerHTML=`<div class="top"><button class="back" id="back">← Overzicht</button><h2>${L.all?'':'Les '+L.id+': '}${L.t}</h2></div>
+<details class="uitleg"><summary>💡 Zo doe je het</summary><div>${L.u}</div></details>
+<div class="progress">${Array.from({length:10},()=>'<span></span>').join('')}</div><div class="card" id="card"></div>`;
+  $('#back').onclick=home;showQ();}
+function showQ(){if(S.i>=10)return end();let q;for(let t=0;t<5;t++){try{q=S.seq[S.i]();break;}catch(e){console.error(e);}}
+  S.q=q;S.done=false;const pr=document.querySelectorAll('.progress span');pr.forEach((p,j)=>p.classList.toggle('cur',j===S.i));
+  $('#card').innerHTML=`<div class="qnr">Oefening ${S.i+1} van 10</div><div class="prompt">${q.prompt}</div>${q.visual?`<div class="visual">${q.visual}</div>`:''}<div id="ans"></div><div id="fb"></div>`;
+  const A=$('#ans');({mc:rMC,cmp:rCMP,color:rCOLOR,axis:rAXIS,order:rORDER,match:rMATCH,grid:rGRID})[q.kind](q,A);}
+const PRAISE=['Super!','Knap gedaan!','Juist!','Goed zo!','Top!','Prima!','Helemaal juist!'];
+function done(ok,msg){if(S.done)return;S.done=true;S.res.push(ok);if(ok)S.score++;
+  const p=document.querySelectorAll('.progress span')[S.i];p.classList.remove('cur');p.classList.add(ok?'ok':'no');
+  const last=S.i===9;
+  $('#fb').innerHTML=(ok?`<div class="fb ok"><b>✔ ${pick(PRAISE)}</b></div>`:`<div class="fb no"><b>Nog niet juist.</b> ${msg||''}<div class="ex"><b>Zo doe je het:</b><br>${S.q.explain}</div></div>`)+
+    `<div class="nextrow"><button class="btn next" id="next">${last?'Bekijk je score ★':'Volgende ➜'}</button></div>`;
+  $('#next').onclick=()=>{S.i++;showQ();window.scrollTo({top:0,behavior:'smooth'});};
+  if(!ok)$('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function end(){best.set(S.L.id,S.score);const st=S.score>=9?3:S.score>=7?2:S.score>=5?1:0;
+  const msg=st===3?'Fantastisch! Jij kent dit heel goed.':st===2?'Goed gewerkt! Nog een reeks om het helemaal te kennen?':st===1?'Je bent goed bezig. Lees de uitleg nog eens en probeer opnieuw.':'Lees eerst de uitleg “Zo doe je het” en probeer dan opnieuw. Je kan het!';
+  $('#card').innerHTML=`<div class="end"><div class="stars">${[0,1,2].map(i=>`<span class="${i<st?'on':'off'}">★</span>`).join('')}</div><div class="score">${S.score} van de 10 juist</div><p>${msg}</p>
+  <button class="btn next" id="again">🔄 Nieuwe reeks</button> <button class="btn ghost" id="home2">← Overzicht</button></div>`;
+  $('#again').onclick=()=>start(S.L.id);$('#home2').onclick=home;}
+
+/* ---------- soorten oefeningen ---------- */
+function rMC(q,A){A.innerHTML=`<div class="opts">${q.options.map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+  const bs=A.querySelectorAll('.opt');bs.forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i,ok=i===q.correct;b.classList.add(ok?'good':'bad');bs[q.correct].classList.add('good');bs.forEach(x=>x.disabled=true);done(ok,`Het juiste antwoord is ${q.options[q.correct]}.`);});}
+function rCMP(q,A){A.innerHTML=`<div class="cmpline">${q.left}<span class="slot" id="slot">?</span>${q.right}</div><div class="opts three">${['<','=','>'].map(s=>`<button class="opt sym" data-s="${s}">${SYM[s]}</button>`).join('')}</div>`;
+  A.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(S.done)return;const s=b.dataset.s,ok=s===q.ans;const sl=$('#slot');sl.innerHTML=SYM[s];sl.classList.add(ok?'good':'bad');b.classList.add(ok?'good':'bad');
+    A.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.dataset.s===q.ans)x.classList.add('good');});done(ok,`Het juiste teken is ${SYM[q.ans]}.`);});}
+function rCOLOR(q,A){A.innerHTML=`<div class="center">${q.shape==='cirkel'?cirkel(q.d,0,{click:true,w:220}):strook(q.d,0,{click:true})}</div><div class="center"><button class="btn" id="chk">Klaar ✔</button></div>`;
+  A.querySelectorAll('.seg').forEach(s=>s.onclick=()=>{if(!S.done)s.classList.toggle('on');});
+  $('#chk').onclick=()=>{if(S.done)return;const c=A.querySelectorAll('.seg.on').length,ok=c===q.n;$('#chk').disabled=true;done(ok,`Je kleurde ${c} ${c===1?'deel':'delen'}. Je moest ${q.n} van de ${q.d} delen kleuren.`);};}
+function rAXIS(q,A){A.innerHTML=`<div class="center">${axis(q.max,q.d,{click:true})}</div><p class="hint">Tik op het juiste streepje.</p>`;
+  A.querySelectorAll('.tick').forEach(t=>t.onclick=()=>{if(S.done)return;const i=+t.dataset.i,ok=i===q.k;t.classList.add(ok?'good':'bad');A.querySelector(`.tick[data-i="${q.k}"]`).classList.add('good');done(ok,`Je tikte op ${F(i,q.d)}.`);});}
+function rORDER(q,A){const n=q.items.length,its=shuffle(q.items.map((it,i)=>({...it,i})));
+  A.innerHTML=`<div class="pool">${its.map(it=>`<button class="cardb" data-i="${it.i}">${it.h}</button>`).join('')}</div>
+  <div class="slots">${q.items.map((_,j)=>`<span class="oslot" data-j="${j}"></span>${j<n-1?`<span class="sgn">${q.desc?'&gt;':'&lt;'}</span>`:''}`).join('')}</div>
+  <p class="hint">Tik de breuken in de juiste volgorde aan. Tik op een vakje om het weer leeg te maken.</p><div class="center"><button class="btn" id="chk" disabled>Controleer ✔</button></div>`;
+  let seq=[];const upd=()=>{A.querySelectorAll('.oslot').forEach((s,j)=>s.innerHTML=seq[j]!=null?q.items[seq[j]].h:'');A.querySelectorAll('.pool .cardb').forEach(b=>b.classList.toggle('hidden',seq.includes(+b.dataset.i)));$('#chk').disabled=seq.length<n||S.done;};
+  A.querySelectorAll('.pool .cardb').forEach(b=>b.onclick=()=>{if(S.done)return;const i=+b.dataset.i;if(!seq.includes(i)&&seq.length<n){seq.push(i);upd();}});
+  A.querySelectorAll('.oslot').forEach(s=>s.onclick=()=>{if(S.done)return;const j=+s.dataset.j;if(seq[j]!=null){seq.splice(j,1);upd();}});
+  $('#chk').onclick=()=>{if(S.done)return;const right=q.items.map((x,i)=>i).sort((a,b)=>q.desc?q.items[b].v-q.items[a].v:q.items[a].v-q.items[b].v);
+    let ok=true;A.querySelectorAll('.oslot').forEach((s,j)=>{const g=Math.abs(q.items[seq[j]].v-q.items[right[j]].v)<1e-9;if(!g)ok=false;s.classList.add(g?'good':'bad');});
+    $('#chk').disabled=true;done(ok,`De juiste volgorde is: ${right.map(i=>q.items[i].h).join(q.desc?' &gt; ':' &lt; ')}`);};}
+function rMATCH(q,A){const n=q.pairs.length,R=shuffle([...Array(n).keys()]);
+  A.innerHTML=`<div class="match"><div class="col">${q.pairs.map((p,i)=>`<button class="cardb" data-s="l" data-i="${i}">${p[0]}</button>`).join('')}</div><div class="col">${R.map(i=>`<button class="cardb" data-s="r" data-i="${i}">${q.pairs[i][1]}</button>`).join('')}</div></div><p class="hint">Tik links een kaartje aan en dan het passende kaartje rechts.</p>`;
+  let sel=null,fout=0,klaar=0;
+  A.querySelectorAll('.cardb').forEach(b=>b.onclick=()=>{if(S.done||b.classList.contains('good'))return;
+    if(!sel||sel.dataset.s===b.dataset.s){if(sel)sel.classList.remove('sel');sel=b;b.classList.add('sel');return;}
+    if(sel.dataset.i===b.dataset.i){[sel,b].forEach(x=>{x.classList.remove('sel');x.classList.add('good');});klaar++;sel=null;if(klaar===n)done(fout===0,`Je maakte ${fout} ${fout===1?'fout':'fouten'} bij het verbinden. Probeer de volgende keer foutloos te verbinden!`);}
+    else{fout++;const a=sel,c=b;[a,c].forEach(x=>x.classList.add('bad'));setTimeout(()=>[a,c].forEach(x=>x.classList.remove('bad','sel')),600);sel=null;}});}
+function rGRID(q,A){A.innerHTML=`<div class="center"><div class="hgrid">${Array.from({length:100},(_,i)=>`<span data-i="${i}"></span>`).join('')}</div></div><p class="hint">Tik op een vakje: alle vakjes tot daar worden gekleurd.</p>
+  <div class="center"><b id="cnt">0 vakjes gekleurd</b><br><button class="btn ghost" id="clr">Wissen</button><button class="btn" id="chk">Klaar ✔</button></div>`;
+  let c=0;const cells=A.querySelectorAll('.hgrid span');const upd=()=>{cells.forEach((s,i)=>s.classList.toggle('on',i<c));$('#cnt').textContent=c+(c===1?' vakje':' vakjes')+' gekleurd';};
+  cells.forEach(s=>s.onclick=()=>{if(S.done)return;const i=+s.dataset.i;c=(c===i+1)?i:i+1;upd();});
+  $('#clr').onclick=()=>{if(!S.done){c=0;upd();}};
+  $('#chk').onclick=()=>{if(S.done)return;$('#chk').disabled=true;done(c===q.count,`Je kleurde ${c} vakjes. Het moesten er ${q.count} zijn.`);};}
+
+home();
+</script>
+</body>
+</html>
